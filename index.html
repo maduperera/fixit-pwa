@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="FixIt - The On-Demand Home Services Platform for Sri Lanka. Trust, Reliability, and 20-Minute Emergency Dispatch.">
+  <title>FixIt — On-Demand Services Responsive Web App</title>
+  
+  <!-- Web App Manifest for PWA Support -->
+  <link rel="manifest" href="manifest.json">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS Styling -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="pwa-app-body">
+
+  <!-- Background Ambient Glows -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <!-- PWA Container occupies full viewport responsive height -->
+  <div class="pwa-app-container">
+    
+    <!-- App Header -->
+    <header class="pwa-app-header" id="appHeader">
+      <span class="app-logo-text">FixIt</span>
+      <span class="app-mode-badge" id="appModeBadge">Home</span>
+    </header>
+
+    <!-- SCREENS VIEWS -->
+    <div class="pwa-screens-container">
+
+      <!-- 1. HOME VIEW (Normal services browse) -->
+      <section class="pwa-screen active" id="screenHome">
+        
+        <!-- Group hero and SOS banner side-by-side on desktop -->
+        <div class="home-top-row">
+          <div class="home-hero">
+            <h1>Fix home care in 3 taps.</h1>
+            <p>Colombo's trusted network of verified trade professionals.</p>
+            <div class="quick-search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" placeholder="Search plumber, electrician..." readonly>
+            </div>
+          </div>
+          
+          <div class="promo-sos-banner" onclick="switchPWAScreen('sos')">
+            <div class="promo-sos-badge">EMERGENCY SOS</div>
+            <div class="promo-sos-content">
+              <h3>Burst Pipe? Power Cut?</h3>
+              <p>Tap here for 20-min guaranteed response &rarr;</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title">
+          <h2>Browse Services</h2>
+          <span>Standard Rates</span>
+        </div>
+
+        <div class="services-grid">
+          <div class="service-card" onclick="startEmergencyFlow('Burst Pipe')">
+            <div class="service-icon plumbing">💧</div>
+            <h4>Plumbing</h4>
+            <span class="service-price">LKR 1,800/hr</span>
+          </div>
+          <div class="service-card" onclick="startEmergencyFlow('Power Cut')">
+            <div class="service-icon electrical">⚡</div>
+            <h4>Electrical</h4>
+            <span class="service-price">LKR 2,000/hr</span>
+          </div>
+          <div class="service-card" onclick="startEmergencyFlow('Gas Leak')">
+            <div class="service-icon gas">🔥</div>
+            <h4>Gas & Stove</h4>
+            <span class="service-price">LKR 2,200/hr</span>
+          </div>
+          <div class="service-card" onclick="startEmergencyFlow('Locked Out')">
+            <div class="service-icon security">🔑</div>
+            <h4>Locksmith</h4>
+            <span class="service-price">LKR 1,500/hr</span>
+          </div>
+          <div class="service-card" onclick="alert('Standard non-emergency bookings are available in the full app prototype! Try SOS Emergency mode!')">
+            <div class="service-icon appliances">🔌</div>
+            <h4>Appliances</h4>
+            <span class="service-price">LKR 1,800/hr</span>
+          </div>
+          <div class="service-card" onclick="alert('Standard non-emergency bookings are available in the full app prototype! Try SOS Emergency mode!')">
+            <div class="service-icon carpentry">🔨</div>
+            <h4>Carpentry</h4>
+            <span class="service-price">LKR 1,700/hr</span>
+          </div>
+        </div>
+
+        <!-- Trust & Security highlights -->
+        <div class="trust-highlight">
+          <div class="trust-badge">🛡️ Reliability Guarantee</div>
+          <p>Every professional is fully background-checked with a public <strong>Reliability Score</strong> updated live.</p>
+        </div>
+      </section>
+
+      <!-- 2. EMERGENCY SOS SCREEN (The Panic UX) -->
+      <section class="pwa-screen" id="screenSOS">
+        <div class="emergency-alert-bar">
+          <div class="emergency-icon-spin">⚠️</div>
+          <div class="emergency-info">
+            <strong>SLA Guarantee:</strong>
+            <span>Pro arrives within 20 mins</span>
+          </div>
+        </div>
+        
+        <div class="sos-prompt">What's your emergency?</div>
+
+        <!-- SOS Button Container -->
+        <div class="sos-button-wrapper">
+          <button class="sos-btn-pulsate" id="sosPulseBtn" onclick="triggerSOS()">
+            <span class="sos-text">SOS</span>
+            <span class="sos-sub">SEND EMERGENCY</span>
+          </button>
+        </div>
+
+        <div class="selected-emergency-pill" id="selectedEmergencyDisplay">
+          Selected: <span id="currentEmergencyName">Burst Pipe</span>
+        </div>
+
+        <!-- Emergency Pick Grid -->
+        <div class="emergency-pick-grid">
+          <button class="pick-card active" data-emergency="Burst Pipe">
+            <span class="pick-emoji">💧</span>
+            <span>Burst Pipe</span>
+          </button>
+          <button class="pick-card" data-emergency="Power Cut">
+            <span class="pick-emoji">⚡</span>
+            <span>Power Cut</span>
+          </button>
+          <button class="pick-card" data-emergency="Gas Leak">
+            <span class="pick-emoji">🔥</span>
+            <span>Gas Leak</span>
+          </button>
+          <button class="pick-card" data-emergency="Locked Out">
+            <span class="pick-emoji">🔑</span>
+            <span>Locked Out</span>
+          </button>
+        </div>
+
+        <p class="sos-subtext">Clicking SOS notifies the top rated nearby emergency professionals instantly.</p>
+      </section>
+
+      <!-- 3. AUTO-ESCALATION SCREEN -->
+      <section class="pwa-screen" id="screenEscalation">
+        
+        <!-- Double column escalation layout on desktop -->
+        <div class="escalation-layout-grid">
+          
+          <div class="escalation-col-left">
+            <div class="escalation-header-bar">
+              <div class="esc-loader"></div>
+              <div class="esc-timer-block">
+                <strong>Finding Pro</strong>
+                <span id="escTimer">00:00 elapsed</span>
+              </div>
+            </div>
+
+            <div class="escalation-card">
+              <h3>Auto-Escalation in progress</h3>
+              <p class="escalation-notice">If no response in 30s, next tier is automatically notified. FixIt guarantee active.</p>
+
+              <!-- Escalation Flow Tiers -->
+              <div class="tier-list">
+                <div class="tier-item active" id="tier1">
+                  <div class="tier-indicator">✓</div>
+                  <div class="tier-details">
+                    <strong>Tier 1: Nimal P. (Colombo 03)</strong>
+                    <span class="tier-status">Notified (0:00)</span>
+                  </div>
+                </div>
+                <div class="tier-item standby" id="tier2">
+                  <div class="tier-indicator">⏳</div>
+                  <div class="tier-details">
+                    <strong>Tier 2: Kamal R. (Colombo 04)</strong>
+                    <span class="tier-status" id="tier2Status">On Standby (auto-notify in 30s)</span>
+                  </div>
+                </div>
+                <div class="tier-item standby" id="tier3">
+                  <div class="tier-indicator">○</div>
+                  <div class="tier-details">
+                    <strong>Tier 3: Suresh M. (Colombo 05)</strong>
+                    <span class="tier-status">On Standby</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="escalation-col-right">
+            <!-- SLA Window Meter -->
+            <div class="sla-window-card">
+              <div class="sla-window-header">
+                <span>SLA Guarantee Window</span>
+                <span id="slaTimeRemaining">20:00 remaining</span>
+              </div>
+              <div class="sla-progress-bg">
+                <div class="sla-progress-fill" id="slaProgressFill" style="width: 100%;"></div>
+              </div>
+              <span class="sla-percentage" id="slaPercentageText">SLA window: 0% elapsed</span>
+            </div>
+
+            <!-- Manual Demo Triggers (Accelerate Flow) -->
+            <div class="demo-speeds">
+              <span>Demo Accelerators:</span>
+              <div class="demo-btn-group">
+                <button class="btn-demo-accel" onclick="forceEscalationAccept()">Simulate Pro Accept</button>
+                <button class="btn-demo-accel" onclick="forceEscalateToTier2()">Trigger Tier 2 Now</button>
+              </div>
+            </div>
+
+            <!-- Cancel Button -->
+            <button class="btn-cancel-emergency" onclick="cancelEmergencySOS()">
+              Cancel Emergency
+            </button>
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- 4. RELIABILITY SCORE VIEW -->
+      <section class="pwa-screen" id="screenReliability">
+        <div class="back-nav-bar" onclick="switchPWAScreen('sos')">
+          <span>&larr; Emergency Plumber Found</span>
+        </div>
+
+        <div class="reliability-layout-grid">
+          
+          <div class="reliability-col-left">
+            <!-- ETA SLA Card -->
+            <div class="eta-sla-card">
+              <div class="eta-pulse">🚨</div>
+              <div class="eta-desc">
+                <strong>ETA: 18 mins</strong>
+                <span>SLA guarantee active & verified</span>
+              </div>
+            </div>
+
+            <!-- Pro Card Info -->
+            <div class="pro-profile-card">
+              <div class="pro-avatar">👷</div>
+              <div class="pro-info">
+                <h3>Nimal Perera <span class="stars">★★★★★</span></h3>
+                <p class="pro-stats">Verified | 142 jobs completed | LKR 3,200 fixed fee</p>
+              </div>
+            </div>
+            
+            <!-- Dispatch Button CTA (Desktop side) -->
+            <div class="dispatch-cta-block desktop-only-cta">
+              <button class="btn-dispatch-now" onclick="dispatchPro()">
+                Dispatch Now — LKR 3,200
+              </button>
+              <span class="dispatch-sub">SLA guaranteed. Pay in-app after job completion.</span>
+            </div>
+          </div>
+          
+          <div class="reliability-col-right">
+            <!-- Reliability Metrics System -->
+            <div class="reliability-metrics-card">
+              <h3>Reliability Score <span class="sub-label">(not just ratings)</span></h3>
+              
+              <div class="metric-progress-item">
+                <div class="metric-meta">
+                  <span>Response Rate</span>
+                  <strong>96%</strong>
+                </div>
+                <div class="metric-bar-bg">
+                  <div class="metric-bar-fill emerald" style="width: 96%;"></div>
+                </div>
+              </div>
+
+              <div class="metric-progress-item">
+                <div class="metric-meta">
+                  <span>On-time Arrival</span>
+                  <strong>91%</strong>
+                </div>
+                <div class="metric-bar-bg">
+                  <div class="metric-bar-fill amber" style="width: 91%;"></div>
+                </div>
+              </div>
+
+              <div class="metric-progress-item">
+                <div class="metric-meta">
+                  <span>Job Completion</span>
+                  <strong>98%</strong>
+                </div>
+                <div class="metric-bar-bg">
+                  <div class="metric-bar-fill blue" style="width: 98%;"></div>
+                </div>
+              </div>
+
+              <!-- Score Badge -->
+              <div class="score-badge-row">
+                <div class="overall-badge">
+                  🏆 Overall Reliability Score: <strong id="reliabilityOverallScore">94 / 100</strong>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Dispatch Button CTA (Mobile fallback) -->
+            <div class="dispatch-cta-block mobile-only-cta">
+              <button class="btn-dispatch-now" onclick="dispatchPro()">
+                Dispatch Now — LKR 3,200
+              </button>
+              <span class="dispatch-sub">SLA guaranteed. Pay in-app after job completion.</span>
+            </div>
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- 5. TRACK & SLA VIEW (Active Map and dispatch) -->
+      <section class="pwa-screen" id="screenTracking">
+        <!-- SLA Confirmed Bar -->
+        <div class="sla-confirmed-bar">
+          <span>✓ CONFIRMED</span>
+        </div>
+
+        <div class="tracking-layout-grid">
+          
+          <div class="tracking-col-left">
+            <!-- Live Map Canvas Simulator -->
+            <div class="live-map-container">
+              <div class="map-bg">
+                <!-- Styled Vector Street Grids -->
+                <div class="map-street vertical-1"></div>
+                <div class="map-street vertical-2"></div>
+                <div class="map-street horizontal-1"></div>
+                <div class="map-street horizontal-2"></div>
+                
+                <!-- Home Location Marker -->
+                <div class="marker home">
+                  <span class="marker-icon">🏠</span>
+                  <span class="marker-pulse"></span>
+                </div>
+                
+                <!-- Plumber Vehicle Marker -->
+                <div class="marker plumber" id="plumberMapMarker">
+                  <span class="marker-icon">🚐</span>
+                </div>
+
+                <!-- Animated Map Label -->
+                <div class="map-watermark">Colombo Street Grid Simulator</div>
+              </div>
+              
+              <!-- Floating ETA Badge -->
+              <div class="map-floating-eta" id="mapFloatingETA">ETA: 12 mins</div>
+            </div>
+          </div>
+          
+          <div class="tracking-col-right">
+            <!-- Dispatch State Card -->
+            <div class="tracking-details-card">
+              <div class="job-summary-row">
+                <div>
+                  <h3>Pipe Repair</h3>
+                  <p>Nimal Perera | Arriving today</p>
+                </div>
+                <div class="tracking-price">LKR 3,200</div>
+              </div>
+
+              <div class="sla-status-pill">
+                <span>✓ SLA will be met</span>
+              </div>
+
+              <!-- Simulation Dispatch Logger -->
+              <div class="dispatch-logs" id="dispatchLogs">
+                <div class="log-line active">Plumber accepted job (0:05)</div>
+                <div class="log-line">Nimal Perera loaded equipment (0:22)</div>
+                <div class="log-line">Vehicle in transit from Colombo 03 (0:45)</div>
+              </div>
+
+              <!-- Demo Accelerator: Complete Job -->
+              <button class="btn-complete-job-demo" onclick="triggerJobCompletionPrompt()">
+                Simulate Arrival & Completion
+              </button>
+            </div>
+          </div>
+          
+        </div>
+
+        <!-- Completion Rating Overlay -->
+        <div class="completion-overlay" id="completionOverlay">
+          <div class="rating-modal">
+            <span class="modal-emoji">🎉</span>
+            <h2>Job Completed!</h2>
+            <p>Nimal Perera successfully fixed your <strong>Burst Pipe</strong> within the 20-min SLA window.</p>
+            <p class="billing">Amount paid: <strong>LKR 3,200</strong></p>
+            
+            <div class="stars-selector">
+              <span class="star-rating" data-val="1">★</span>
+              <span class="star-rating" data-val="2">★</span>
+              <span class="star-rating" data-val="3">★</span>
+              <span class="star-rating" data-val="4">★</span>
+              <span class="star-rating active" data-val="5">★</span>
+            </div>
+            
+            <textarea placeholder="Write a quick review for Nimal's reliability metrics..." id="proReviewText"></textarea>
+            
+            <button class="btn-submit-review" onclick="submitJobReview()">Submit & Back Home</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. JOBS HISTORY VIEW -->
+      <section class="pwa-screen" id="screenJobs">
+        <div class="section-title">
+          <h2>Job History</h2>
+          <span>Persisted in LocalStorage</span>
+        </div>
+
+        <div class="history-list" id="historyList">
+          <div class="empty-history-state">
+            <span class="empty-emoji">📂</span>
+            <p>No jobs completed yet. Complete a simulated SOS emergency flow to populate your history!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. PROFILE & PARTNER DASHBOARD VIEW -->
+      <section class="pwa-screen" id="screenProfile">
+        
+        <div class="profile-layout-grid">
+          
+          <div class="profile-col-left">
+            <!-- Customer Profile Card -->
+            <div class="profile-card">
+              <div class="profile-avatar-large">👤</div>
+              <div class="profile-meta">
+                <h3>Madhusha Perera</h3>
+                <p>Customer since 2025 | Colombo</p>
+              </div>
+            </div>
+
+            <!-- PWA Warranty Feature -->
+            <div class="warranty-card">
+              <div class="warranty-badge">🛡️ FixIt Protect</div>
+              <div class="warranty-switch-row">
+                <div>
+                  <h4>Extra peace of mind warranty</h4>
+                  <p>Micro-insurance standard coverage</p>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="warrantyToggle" checked>
+                  <span class="slider round"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+          
+          <div class="profile-col-right">
+            <!-- Partner Toggle -->
+            <div class="partner-dashboard-toggle-card">
+              <h3>Tradesperson Hub</h3>
+              <p>Switch view to check SaaS subscription panels and incoming job alerts (LKR 3,500/mo model).</p>
+              <button class="btn-toggle-partner" onclick="togglePartnerMode()">
+                Switch to Pro SaaS Dashboard View
+              </button>
+            </div>
+
+            <!-- App Settings & PWA Installation Guide -->
+            <div class="settings-list">
+              <div class="setting-item" onclick="triggerPWAInstall()">
+                <span>📥 Install PWA on Device</span>
+                <span class="chevron">&rsaquo;</span>
+              </div>
+              <div class="setting-item" onclick="alert('FixIt Helpdesk SLA is online 24/7. Call Colombo +94 11 234 5678')">
+                <span>📞 Emergency Helpline 24/7</span>
+                <span class="chevron">&rsaquo;</span>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- 8. PRO SAAS DASHBOARD VIEW (Supplier Side) -->
+      <section class="pwa-screen" id="screenPartner">
+        
+        <div class="partner-layout-grid">
+          
+          <div class="partner-col-left">
+            <div class="pro-header-dashboard">
+              <div class="pro-badge">PRO LEVEL 2</div>
+              <h3>Partner Portal: Nimal P.</h3>
+              <span class="sub">Plumbing Specialist | Colombo North</span>
+            </div>
+
+            <!-- SaaS Stats Grid -->
+            <div class="partner-stats-grid">
+              <div class="p-stat-card">
+                <strong>LKR 38,400</strong>
+                <span>Month Earnings</span>
+              </div>
+              <div class="p-stat-card">
+                <strong>12</strong>
+                <span>Emergency Dispatches</span>
+              </div>
+              <div class="p-stat-card success">
+                <strong>94 / 100</strong>
+                <span>Reliability Rating</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="partner-col-right">
+            <!-- SaaS Subscription Status -->
+            <div class="saas-subscription-card">
+              <div class="saas-header">
+                <strong>FixIt Priority SaaS Plan</strong>
+                <span class="badge-plan-active">ACTIVE</span>
+              </div>
+              <p>Premium matching tier. LKR 3,500/month auto-billed. Provides priority 30s emergency lead routing.</p>
+              <div class="saas-billing-note">Next billing date: June 15, 2026</div>
+            </div>
+
+            <!-- Active Dispatch Simulation Alert -->
+            <div class="incoming-alert-card" id="incomingAlertCard">
+              <div class="incoming-badge">🚨 EMERGENCY ALREADY IN PROGRESS</div>
+              <p>Nimal Perera is currently dispatched. View tracking maps or complete standard job simulations to receive new emergency leads.</p>
+            </div>
+
+            <button class="btn-toggle-partner exit" onclick="togglePartnerMode()">
+              &larr; Return to Customer Portal
+            </button>
+          </div>
+          
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="pwa-nav-bar" id="pwaNavBar">
+      <button class="nav-tab active" data-tab="home" onclick="navigateTab('home')">
+        <span class="tab-icon">🏠</span>
+        <span class="tab-label">Home</span>
+      </button>
+      <button class="nav-tab" data-tab="sos" onclick="navigateTab('sos')">
+        <span class="tab-icon font-red">🚨</span>
+        <span class="tab-label font-red">SOS Mode</span>
+      </button>
+      <button class="nav-tab" data-tab="jobs" onclick="navigateTab('jobs')">
+        <span class="tab-icon" id="jobsTabBadge">📂</span>
+        <span class="tab-label">Jobs</span>
+      </button>
+      <button class="nav-tab" data-tab="profile" onclick="navigateTab('profile')">
+        <span class="tab-icon">👤</span>
+        <span class="tab-label">Profile</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script src="app.js"></script>
+</body>
+</html>
